@@ -8,7 +8,7 @@ import requests
 from src.ingestion.discover import extract_sources, save_sources
 from src.ingestion.extract import detect_language, extract_content, fetch_html, load_sources
 from src.ingestion.models import Document, ExtractionFailure, FetchMetadata, Source
-from src.ingestion.storage import save_document, save_failures, save_raw
+from src.storage import save_document, save_failures, save_raw
 
 
 class IngestionTests(unittest.TestCase):

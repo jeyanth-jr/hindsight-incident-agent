@@ -8,6 +8,16 @@ from pydantic import (
     computed_field, field_validator,
 )
 
+FailureStage = Literal[
+    "fetch",
+    "raw",
+    "extract",
+    "language",
+    "validate",
+    "save",
+    "duplicate",
+]
+
 VALID_CATEGORIES = frozenset(
     {
         "Config Errors",
@@ -30,6 +40,7 @@ def validate_url(value: str) -> str:
 
 WebURL = Annotated[str, AfterValidator(validate_url)]
 NonBlank = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+ContentHash = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
 
 
 def document_id_for(url: str) -> str:
@@ -77,7 +88,7 @@ class Document(FetchMetadata):
 
     @computed_field
     @property
-    def content_hash(self) -> str:
+    def content_hash(self) -> ContentHash:
         return sha256(self.content.encode("utf-8")).hexdigest()
 
     @computed_field
@@ -88,5 +99,16 @@ class Document(FetchMetadata):
 
 class ExtractionFailure(BaseModel):
     url: WebURL
-    stage: Literal["fetch", "raw", "extract", "language", "validate", "save"]
+    stage: FailureStage
     reason: NonBlank
+    content_hash: ContentHash | None = None
+
+class Chunk(BaseModel):
+    """A chunk of text extracted from a document."""
+    chunk_id: str
+    document_id: str
+    chunk_index: int
+    content: NonBlank
+    token_count: int
+    start_token: int
+    end_token: int
