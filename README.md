@@ -1,5 +1,7 @@
 # Hindsight: Incident Ingestion Prototype
 
+[AI engineering interview FAQ](FAQ.md)
+
 Hindsight is an early-stage project exploring how public incident postmortems
 could help engineers investigate outages. The current codebase implements the
 ingestion foundation; retrieval, ranking, and diagnosis are planned work, not
